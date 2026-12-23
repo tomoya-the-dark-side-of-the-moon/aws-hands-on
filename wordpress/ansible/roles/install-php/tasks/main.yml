@@ -1,0 +1,8 @@
+- name: Install the PHP and related libraries
+  ansible.builtin.dnf:
+    name:
+      - php
+      - php-devel
+      - php-mbstring
+      - php-mysqlnd
+    state: present

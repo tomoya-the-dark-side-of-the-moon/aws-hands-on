@@ -1,0 +1,25 @@
+- name: Download WordPess
+  ansible.builtin.get_url:
+    url: https://ja.wordpress.org/latest-ja.zip
+    dest: /tmp/
+
+- name: Unarchive wordpress
+  ansible.builtin.unarchive:
+    src: /tmp/wordpress-7.2-ja.zip
+    dest: /tmp/
+    remote_src: true
+
+- name: Copy wordpress to httpd's document root
+  ansible.builtin.copy:
+    src: /tmp/wordpress/
+    dest: /var/www/html/
+    owner: apache
+    group: apache
+    remote_src: true
+
+- name: Make sure a service unit is running
+  ansible.builtin.systemd_service:
+    name: httpd
+    daemon_reload: true
+    enabled: true
+    state: started

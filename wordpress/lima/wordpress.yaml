@@ -1,0 +1,52 @@
+minimumLimaVersion: 2.0.0
+
+base:
+- template:_images/almalinux-10
+- template:_default/mounts
+
+vmType: qemu
+arch: aarch64
+
+cpus: 2
+memory: 4GiB
+disk: 30GiB
+
+networks:
+- lima: shared
+  macAddress: "52:55:55:00:00:70"
+
+provision:
+- mode: system
+  script: |
+    #!/bin/bash
+    set -eux
+    NM_FILE="/etc/NetworkManager/system-connections/lima-static.nmconnection"
+    cat > "${NM_FILE}" << 'NMEOF'
+    [connection]
+    id=lima-static
+    type=ethernet
+    autoconnect=true
+
+    [ethernet]
+    mac-address=52:55:55:00:00:70
+
+    [ipv4]
+    method=manual
+    addresses=192.168.105.70/24
+    gateway=192.168.105.1
+    never-default=true
+    route-metric=300
+
+    [ipv6]
+    method=ignore
+    addr-gen-mode=default
+    NMEOF
+    chmod 600 "${NM_FILE}"
+    nmcli connection reload
+    for i in $(seq 1 10); do
+      nmcli connection up lima-static && break || sleep 3
+    done
+
+ssh:
+  loadDotSSHPubKeys: true
+  localPort: 60010
